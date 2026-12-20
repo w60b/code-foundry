@@ -2,6 +2,7 @@
   <img src="code-foundry.png" alt="Code Foundry" width="96" />
   <h1>Code Foundry</h1>
   <p><strong>An AFK / Idle AI Studio Simulator</strong> — build, ship, and scale software with 1,152+ AI models.</p>
+  <p><a href="README.md">English</a> · <a href="README.pl.md">Polski</a></p>
 
   <p>
     <a href="https://w60b.github.io/code-foundry/">
