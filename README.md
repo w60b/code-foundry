@@ -15,21 +15,6 @@
 
 ---
 
-## Screenshots
-
-<p align="center">
-  <img src="work/main.png" alt="Code Foundry Main Window" width="48%" />
-  <img src="work/float.png" alt="Code Foundry Floating Overlay" width="48%" />
-</p>
-<p align="center">
-  <img src="work/tab1.png" alt="Models & Upgrades" width="24%" />
-  <img src="work/tab2.png" alt="Portfolio & Releases" width="24%" />
-  <img src="work/tab3.png" alt="Perks & Automation" width="24%" />
-  <img src="work/tab4.png" alt="Stats & Prestige" width="24%" />
-</p>
-
----
-
 ## Features
 
 - **1,152+ Unique AI Models**: 24 model families (`Local-Tiny`, `Qwen-Coder`, `DeepSeek-R`, `Codex-Pro`, `GPT-5`, `Gemini-Ultra`, `Claude-Architect`, `Opus-5.5`, `Astra-6.3`, `Singularity-Core`, etc.) × 8 parameter scales (`0.5B` to `∞-Qubit`) × 6 specializations (`Quantized`, `Flash`, `Thinking`, `Reasoning`, `Agentic`, `6.3`), plus `R1`, `R2`+ generations up to 10M tiers.
