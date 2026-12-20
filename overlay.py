@@ -2,6 +2,7 @@
 import base64
 import fcntl
 import json
+import re
 import math
 import os
 from pathlib import Path
@@ -162,7 +163,25 @@ def rounded(ctx, x,y,w,h, radius, fill, border=None, line=1):
         ctx.fill()
 
 
+language=0
+phrases={}
+pattern=None
+
+@lru_cache(maxsize=512)
+def tr(value):
+    if not language or not isinstance(value,str):
+        return value
+    if re.fullmatch(r"\d+ bugs?",value):
+        n=int(value.split()[0])
+        suffix="помилок" if 11<=n%100<=14 else "помилка" if n%10==1 else "помилки" if n%10 in (2,3,4) else "помилок"
+        return f"{n} {suffix}"
+    if value in phrases:
+        return phrases[value]
+    return pattern.sub(lambda m:phrases[m.group()],value)
+
+
 def text(ctx, value, x, y, size=12, ink=TEXT, width=0, bold=False, align=0):
+    value=tr(value)
     ctx.save()
     ctx.select_font_face("Liberation Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(size)
@@ -579,11 +598,13 @@ def vgap(parent):
 
 
 def update_label(w,value):
+    value=tr(value)
     if w.get_text()!=value:
         w.set_text(value)
 
 
 def set_button(w,value,enabled=True):
+    value=tr(value)
     if w.get_label()!=value:
         w.set_label(value)
     if w.get_sensitive()!=enabled:
@@ -642,7 +663,17 @@ class Desktop:
         provider=Gtk.CssProvider()
         provider.load_from_data(STYLE)
         Gtk.StyleContext.add_provider_for_screen(self.screen,provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION+50)
+        global language,phrases,pattern
+        phrases=game.get("translations")
+        pattern=re.compile("|".join(map(re.escape,sorted(phrases,key=len,reverse=True))))
+        self.language_file=game.file.with_name("language.txt")
+        try:language=int(self.language_file.read_text().strip()=="uk")
+        except OSError:language=0
+        tr.cache_clear()
+        self.static_text=[]
         self.build()
+        self.collect_text(self.window)
+        self.translate_ui()
         self.window.show_all()
         self.busy=False
         self.refresh()
@@ -682,13 +713,28 @@ class Desktop:
         self.options[key]=values
         w=self.controls[key]
         w.remove_all()
-        for value,title in values:w.append(str(value),title)
+        for value,title in values:w.append(str(value),tr(title))
 
     def toggle(self,parent,key,title):
         w=Gtk.CheckButton(label=title)
         self.controls[key]=add(parent,w)
         w.connect("toggled",lambda btn: None if self.busy else self.act(key,btn.get_active()))
         return w
+
+    def collect_text(self,w):
+        if isinstance(w,Gtk.ComboBox):return
+        if isinstance(w,Gtk.Label) and w.get_text():
+            self.static_text.append((w,w.get_text()))
+        if isinstance(w,Gtk.Container):
+            for child in w.get_children():self.collect_text(child)
+
+    def translate_ui(self):
+        tr.cache_clear()
+        for widget,value in self.static_text:
+            widget.set_text(tr(value))
+        values=self.options
+        self.options={}
+        for key,items in values.items():self.items(key,items)
 
     def build(self):
         styled(self.window,"foundry")
@@ -847,6 +893,7 @@ class Desktop:
     def build_settings(self,p):
         add(p,label("DISPLAY","section"))
         for key,title,values in [
+           ("language","Language",[(0,"English"),(1,"Українська")]),
            ("motion","Animation",[(60,"60 FPS"),(30,"30 FPS"),(15,"15 FPS"),(2,"Eco  ·  2 FPS")]),
            ("scale","Overlay size",[(0.85,"85%"),(1,"100%"),(1.25,"125%"),(1.5,"150%")])]:
             line=add(p,box())
@@ -879,7 +926,7 @@ class Desktop:
             self.items("range",[(i,f"{i*50+1}–{min(d['top'],(i+1)*50)}") for i in range((d["top"]-1)//50+1)])
             self.controls["range"].set_visible(d["top"]>50)
         for key,w in self.controls.items():
-            value=self.model_page if key=="range" else d[key]
+            value=language if key=="language" else self.model_page if key=="range" else d[key]
             if isinstance(w,Gtk.ComboBoxText):
                 if w.get_active_id()!=str(value):w.set_active_id(str(value))
             elif w.get_active()!=value:w.set_active(value)
@@ -969,10 +1016,10 @@ class Desktop:
 
     def confirm(self,title,desc):
         dialog=Gtk.MessageDialog(transient_for=self.window,modal=True,destroy_with_parent=True,
-                                 message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.NONE,text=title)
-        dialog.format_secondary_text(desc)
-        dialog.add_button("Cancel",Gtk.ResponseType.CANCEL)
-        dialog.add_button("Confirm",Gtk.ResponseType.OK)
+                                 message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.NONE,text=tr(title))
+        dialog.format_secondary_text(tr(desc))
+        dialog.add_button(tr("Cancel"),Gtk.ResponseType.CANCEL)
+        dialog.add_button(tr("Confirm"),Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.CANCEL)
         answer=dialog.run()
         dialog.destroy()
@@ -1007,6 +1054,19 @@ class Desktop:
     def act(self,key,value=None):
         if self.busy or self.stopping:return
         self.wake()
+        if key=="language":
+            global language
+            language=value
+            self.busy=True
+            try:
+                self.translate_ui()
+                atomic(self.language_file,"uk" if language else "en")
+            except OSError:
+                self.last_saved=False
+            finally:
+                self.busy=False
+            self.refresh()
+            return
         if key=="toggle":
             self.toggle_overlay()
             return
@@ -1148,7 +1208,7 @@ class Desktop:
                 perk_names=[]
         menu=Gtk.Menu()
         def item(title,cb,enabled=True):
-            mi=Gtk.MenuItem(label=title)
+            mi=Gtk.MenuItem(label=tr(title))
             mi.set_sensitive(enabled)
             if enabled:
                 mi.connect("activate",lambda *_:cb())
@@ -1181,13 +1241,13 @@ class Desktop:
     def open_overlay_menu(self,evt):
         menu=Gtk.Menu()
         def item(title,cb):
-            mi=Gtk.MenuItem(label=title)
+            mi=Gtk.MenuItem(label=tr(title))
             mi.connect("activate",lambda *_:cb())
             menu.append(mi)
         item("Expand bar" if getattr(self,"collapsed",True) else "Collapse bar",self.toggle_overlay)
         item("Open full window",self.restore)
         item("Center at bottom",self.reset_overlay_pos)
-        scale_item=Gtk.MenuItem(label="Overlay size")
+        scale_item=Gtk.MenuItem(label=tr("Overlay size"))
         sub=Gtk.Menu()
         for val,caption in [(0.85,"85%"),(1,"100%"),(1.25,"125%"),(1.5,"150%")]:
             mark="✓ " if abs(self.state["scale"]-val)<0.01 else "   "
