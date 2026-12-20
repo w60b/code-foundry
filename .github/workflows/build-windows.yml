@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build Windows & Linux
 
 on:
   push:
@@ -6,26 +6,37 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pywebview pyinstaller
-
       - name: Build CodeFoundry.exe
         run: |
           pyinstaller --noconfirm --onefile --windowed --name CodeFoundry --add-data "index.html;." --add-data "engine.js;." win_app.py
-
       - name: Upload CodeFoundry.exe
         uses: actions/upload-artifact@v4
         with:
           name: CodeFoundry-Windows
           path: dist/CodeFoundry.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package Linux release
+        run: |
+          mkdir -p dist-linux
+          cp index.html engine.js overlay.py run.sh code-foundry.png io.codefoundry.Desktop.desktop dist-linux/
+          chmod +x dist-linux/run.sh
+      - name: Upload Linux bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeFoundry-Linux
+          path: dist-linux/
