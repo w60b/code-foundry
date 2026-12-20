@@ -1,0 +1,10 @@
+/var/home/bazzite/Documents/Codex/2026-12-20/new-chat/work/test.py:9: DeprecationWarning: Gtk.Window.set_opacity is deprecated
+  w.window.set_opacity(.001)
+main 1100 775
+tab1 1100 775
+tab2 1100 775
+tab3 1100 775
+tab4 1100 775
+float 1155 250
+after 1100 775
+tests complete

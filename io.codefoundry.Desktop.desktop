@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Code Foundry
+Comment=Desktop idle game
+Comment[pl]=Gra o budowaniu projektów przez AI
+Exec="/var/home/bazzite/Documents/Codex/2026-12-20/new-chat/run.sh"
+Path=/var/home/bazzite/Documents/Codex/2026-12-20/new-chat
+Icon=/var/home/bazzite/Documents/Codex/2026-12-20/new-chat/code-foundry.png
+StartupWMClass=io.codefoundry.Desktop
+Terminal=false
+StartupNotify=true
+Categories=Game;Simulation;
+Actions=Overlay;
+
+[Desktop Action Overlay]
+Name=Start in overlay mode
+Name[pl]=Uruchom jako nakładkę
+Exec="/var/home/bazzite/Documents/Codex/2026-12-20/new-chat/run.sh" --overlay
