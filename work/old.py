@@ -1,4 +1,3 @@
-"""Code Foundry desktop host. GTK layer shell on Wayland, dock positioning on X11."""
 from pathlib import Path
 import fcntl
 import os
@@ -110,7 +109,7 @@ def configure():
         view = view.get_child()
     view.set_background_color(Gdk.RGBA(0,0,0,0))
     settings = view.get_settings()
-    # Avoid GPU emulation on hosts that have no render device.
+
     if not any(os.access(n, os.R_OK | os.W_OK) for n in Path("/dev/dri").glob("renderD*")):
         settings.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER)
     settings.set_enable_write_console_messages_to_stdout(True)

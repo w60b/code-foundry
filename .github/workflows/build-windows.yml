@@ -22,7 +22,7 @@ jobs:
           pip install pywebview pyinstaller
       - name: Build CodeFoundry.exe
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name CodeFoundry --add-data "index.html;." --add-data "engine.js;." win_app.py
+          pyinstaller --noconfirm --onefile --windowed --name CodeFoundry --add-data "index.html;." --add-data "engine.js;." --add-data "code-foundry.png;." win_app.py
       - uses: actions/upload-artifact@v4
         with:
           name: CodeFoundry-Windows

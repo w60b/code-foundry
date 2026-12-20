@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Code Foundry. Native GTK 3 desktop game and optional Wayland/X11 strip."""
 import base64
 import fcntl
 import json
@@ -36,7 +35,6 @@ os.umask(0o077)
 
 
 def read_old_game(profile):
-    """Read the pre-desktop game's binary portfolio pages in one SQLite snapshot."""
     path = profile / "localstorage" / "file__0.localstorage"
     if not path.exists():
         return None
@@ -204,7 +202,6 @@ def blit(ctx,img,x,y,w=None,h=None,alpha=1):
 
 
 class Artwork:
-    """Cache static pixel buffers. Repaint the entire scene to prevent stale damage regions."""
     def __init__(self):
         self.cache = {}
         self.bot = surface(202,158)
@@ -373,7 +370,7 @@ class Strip(Gtk.DrawingArea):
         art=self.host.art
         W,H=self.get_allocated_width(),self.get_allocated_height()
         c.save()
-        # Clear old alpha and draw a complete, double-buffered frame on each expose.
+
         c.set_operator(cairo.OPERATOR_SOURCE)
         color(c,"#00000000" if self.floating else "#1c1b18")
         c.paint()
@@ -397,7 +394,7 @@ class Strip(Gtk.DrawingArea):
             hit(key,x,y,width,height)
             is_hover=self.hover==key
             dy=-1 if is_hover else 0
-            # Solid cartoon offset shadow + chunky tactile lip.
+
             rounded(c,x,y+2,width,height,9,"#14120f")
             fill=(ink if is_hover else "#c86a4b") if solid else ("#3d3a33" if is_hover else "#32302b")
             edge="#14120f"
@@ -408,9 +405,9 @@ class Strip(Gtk.DrawingArea):
             text(c,caption,x+6,y+dy+(height-2)/2+4,11,fg,width-12,True,.5)
 
         if is_mini:
-            # Tiny floating Claude-cartoon pill with the live working robot + quick upgrade button.
+
             card(4,4,290,62,18,"#282622")
-            # Mini working robot (live animated sprite from art.bot, crisp nearest-neighbor).
+
             rounded(c,12,10,56,50,12,"#1e1d1a","#14120f",1.6)
             blit(c,art.bot,11,11,59,46)
             hit("debug",12,10,56,50)
@@ -432,12 +429,12 @@ class Strip(Gtk.DrawingArea):
                 self.get_toplevel().input_shape_combine_region(region)
             return True
 
-        # Cute cartoon robot + server rack.
+
         blit(c,art.bot,0,42)
         hit("debug",art.x,80,92,115)
         hit("cool",121,108,71,87)
 
-        # Compact cartoon mini-preview card (no clutter, clean outline).
+
         hit("project",202,68,190,114)
         card(202,68,190,114,13,"#282622")
         text(c,st["title"],213,84,10.5,TEXT,150,True)
@@ -447,18 +444,18 @@ class Strip(Gtk.DrawingArea):
         pct_proj=f"{min(100,round(st['progress']*100))}%"
         text(c,pct_proj,350,169,9.5,DIM,33,True,1)
 
-        # Calm, minimal Claude-style cartoon status card.
+
         card_x,card_y,card_w,card_h=408,68,448,114
         card(card_x,card_y,card_w,card_h,14,"#282622")
 
-        # Row 1: Active model (left) + Big Cash (right).
+
         hit("models",420,76,275,28)
         rounded(c,424,84,9,9,4.5,MINT,"#14120f",1.2)
         compact_model=f"T{st['t']} · {st['active']}"
         text(c,compact_model,439,93,12.5,TEXT,218,True)
         text(c,st["cash"],666,95,16,MINT,172,True,1)
 
-        # Row 2: Next-tier progress bar + minimal AFK / Bugs info.
+
         bar_w=246 if st["funded"] else 306
         meter(c,424,112,bar_w,st["pct"]/100,GOLD if st["funded"] else CYAN,7)
         if st["funded"]:
@@ -470,10 +467,10 @@ class Strip(Gtk.DrawingArea):
         status_col=PINK if st['bugs'] else DIM
         text(c,status_note,info_x,119,10.5,status_col,info_w,True,1)
 
-        # Subtle divider.
+
         rounded(c,424,132,416,1.5,0.75,"#3a3731")
 
-        # Row 3: Only the essential chunky cartoon buttons.
+
         btn_y=142
         button("debug","Debug",424,btn_y,76,GOLD,28)
         button("promote","Promote",508,btn_y,86,LILAC,28)
@@ -488,7 +485,7 @@ class Strip(Gtk.DrawingArea):
         else:
             button("settings","•••",772,btn_y,68,DIM,28)
 
-        # Optional transient toast / event pills (only when active).
+
         if st["event"]:
             button("event",st["event"],6,10,360,GOLD,30)
         if st["message"]:
@@ -703,7 +700,7 @@ class Desktop:
             add(mast,Gtk.Image.new_from_pixbuf(pixbuf))
         add(mast,label("Code Foundry","brand"))
         self.mark(mast,"status","mint",True)
-        self.button(mast,"float","Tryb nakładki   ↘","primary",self.float_strip)
+        self.button(mast,"float","Overlay mode   ↘","primary",self.float_strip)
         content=add(root,box(False,14),True)
         content.set_margin_start(18)
         content.set_margin_end(18)
@@ -719,7 +716,7 @@ class Desktop:
         self.stack=add(body,Gtk.Stack(),True)
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.stack.set_transition_duration(125)
-        for i,title in enumerate(["Portfolio","Modele i pipeline","Sprzęt i trening","Statystyki i logi","Ustawienia"]):
+        for i,title in enumerate(["Portfolio","Models & pipeline","Hardware & training","Stats & logs","Settings"]):
             self.tabs.append(add(tabs,size_button(title,lambda k=i:self.select_tab(k),"tab"),True))
             panel=box(True,9)
             panel.set_margin_end(3)
@@ -734,28 +731,28 @@ class Desktop:
         self.strip.set_size_request(500,218)
         bar=add(root,box(False,12,"subtle"))
         self.mark(bar,"save","secondary",True)
-        add(bar,label("Kliknij robota, aby naprawić błędy. Kliknij serwer, aby przyspieszyć.","secondary"))
+        add(bar,label("Click the robot to fix bugs. Click the server to speed up.","secondary"))
 
     def build_project(self,p):
-        add(p,label("BIEŻĄCY PROJEKT","section"))
+        add(p,label("CURRENT PROJECT","section"))
         self.mark(p,"title","big")
         self.mark(p,"genre","secondary")
         self.progress=add(p,Gtk.ProgressBar())
         self.mark(p,"eta","cyan")
         self.mark(p,"estimate","secondary")
-        self.button(p,"publish","Opublikuj","primary")
-        self.button(p,"promote","Promuj")
+        self.button(p,"publish","Publish","primary")
+        self.button(p,"promote","Promote")
         add(p,Gtk.Separator())
         self.mark(p,"trend","gold")
         self.mark(p,"rotation","secondary")
-        add(p,label("KOLEJNY PROJEKT","section"))
-        values=[(-1,"Losowy gatunek"),(-2,"Zgodnie z trendem")]
+        add(p,label("NEXT PROJECT","section"))
+        values=[(-1,"Random genre"),(-2,"Follow trend")]
         values.extend(enumerate(self.game.get("metadata")["genres"]))
         self.choice(p,"genre",values)
-        add(p,label("PLATFORMA PUBLIKACJI","section"))
+        add(p,label("PUBLISHING PLATFORM","section"))
         self.choice(p,"channel")
-        self.toggle(p,"auto","Automatyczna publikacja po 12 s")
-        self.button(p,"restart","Rozpocznij wybrany projekt")
+        self.toggle(p,"auto","Auto-publish after 12 s")
+        self.button(p,"restart","Start selected project")
 
     def build_releases(self,p):
         line=add(p,box())
@@ -764,8 +761,8 @@ class Desktop:
         self.mark(line,"pages","secondary")
         self.button(line,"after","›",fn=lambda:self.paginate(1))
         self.empty=add(p,box(True,12,"tile"))
-        add(self.empty,label("Pierwszy projekt jest w budowie","key"))
-        add(self.empty,label("Po publikacji zobaczysz tu przychody, popularność i aktualizacje.","secondary",True))
+        add(self.empty,label("Your first project is in development","key"))
+        add(self.empty,label("Once you publish, track revenue, popularity and updates here.","secondary",True))
         self.releases=[]
         for i in range(4):
             card=add(p,box(True,6,"tile"))
@@ -784,7 +781,7 @@ class Desktop:
 
     def build_models(self,p):
         row=add(p,box())
-        add(row,label("Aktywny model","key"))
+        add(row,label("Active model","key"))
         self.choice(row,"pick",grow=True)
         self.choice(row,"range")
         self.mark(p,"modelSpeed","secondary")
@@ -793,22 +790,22 @@ class Desktop:
         self.mark(left,"next","gold")
         self.funding=add(left,styled(Gtk.ProgressBar(),"funding"))
         self.mark(left,"funding","secondary")
-        self.button(nextrow,"buy","Kup model","warm")
+        self.button(nextrow,"buy","Buy model","warm")
         self.mark(p,"savings","section")
         self.perk_rows(p,0,4)
         line=add(p,box())
-        self.toggle(line,"cascade","Kaskada 80/20")
+        self.toggle(line,"cascade","80/20 cascade")
         self.choice(line,"cheap",grow=True)
-        self.button(line,"rule","Odblokuj za $180","primary")
-        add(p,label("Pierwsze 80% wykonuje tańszy model, a końcowe 20% wybrany model.","secondary",True))
-        self.toggle(p,"autoBuy","Kupuj kolejny model po publikacji, gdy wystarczy środków")
+        self.button(line,"rule","Unlock for $180","primary")
+        add(p,label("A cheaper model handles the first 80%. Your selected model finishes the last 20%.","secondary",True))
+        self.toggle(p,"autoBuy","Buy the next model after publishing when affordable")
 
     def perk_rows(self,p,first,end):
-        descriptions=["Powtarzane fragmenty poleceń zużywają mniej tokenów.  −20%",
-                      "Kompresja kontekstu.  −18%","Mniej błędów i +4 do jakości.  −17%","Przetwarzanie grupowe.  −20%",
-                      "+15% lokalnie, +2,5% przez API i −1,5% kosztu na poziom.",
-                      "+12,5% prędkości wszystkich modeli na poziom.",
-                      "+10% przychodu z premiery na poziom."]
+        descriptions=["Reuse repeated prompts to save tokens.  −20%",
+                      "Compress context.  −18%","Fewer bugs and +4 quality.  −17%","Batch processing.  −20%",
+                      "+15% local speed, +2.5% API speed and −1.5% cost per level.",
+                      "+12.5% speed for all models per level.",
+                      "+10% launch revenue per level."]
         names=self.game.get("metadata")["perks"]
         for i in range(first,end):
             row=add(p,box())
@@ -820,56 +817,56 @@ class Desktop:
     def build_hardware(self,p):
         header=add(p,box(False,12,"tile"))
         self.mark(header,"rack","cyan",True)
-        self.button(header,"cool","Podkręć","primary")
+        self.button(header,"cool","Overclock","primary")
         self.perk_rows(p,4,7)
         add(p,Gtk.Separator())
-        add(p,label("TRENING WŁASNEGO MODELU","section"))
+        add(p,label("TRAIN YOUR OWN MODEL","section"))
         self.mark(p,"foundation","key")
         self.mark(p,"after","secondary",wrap=True)
-        add(p,label("Trening zeruje saldo, projekty, modele i ulepszenia. Statystyki oraz wytrenowane wagi pozostają.","secondary",True))
-        self.button(p,"prestige","Trenuj model","warm")
+        add(p,label("Training resets your cash, projects, models and upgrades. You keep your stats and trained weights.","secondary",True))
+        self.button(p,"prestige","Train model","warm")
 
     def build_stats(self,p):
         grid=add(p,Gtk.Grid(column_homogeneous=True,column_spacing=10,row_spacing=12))
-        for i,title in enumerate(["Linie kodu","Zaoszczędzone TK","Poprawione błędy","Wydane aplikacje","Przychód","Koszt API","Czas gry","Treningi"]):
+        for i,title in enumerate(["Lines of code","Tokens saved","Bugs fixed","Apps released","Revenue","API cost","Play time","Training runs"]):
             cell=box(True,2)
             add(cell,label(title,"secondary"))
             self.mark(cell,"stat"+str(i),"number")
             grid.attach(cell,i%4,i//4,1,1)
-        add(p,label("TERMINAL AI","section"))
+        add(p,label("AI TERMINAL","section"))
         terminal=self.mark(p,"logs","terminal",True)
         terminal.set_selectable(True)
         terminal.set_yalign(0)
         terminal.set_ellipsize(Pango.EllipsizeMode.END)
         terminal.set_max_width_chars(76)
         actions=add(p,box())
-        self.button(actions,"export","Kopiuj zapis Base64","primary",self.copy_save,True)
-        self.button(actions,"import","Wczytaj ze schowka",fn=self.paste_save,grow=True)
-        add(p,label("Eksport obejmuje również portfolio. Przed importem gra tworzy kopię zapasową.","secondary",True))
+        self.button(actions,"export","Copy Base64 save","primary",self.copy_save,True)
+        self.button(actions,"import","Load from clipboard",fn=self.paste_save,grow=True)
+        add(p,label("Exports include your portfolio. The game makes a backup before importing.","secondary",True))
 
     def build_settings(self,p):
-        add(p,label("WYŚWIETLANIE","section"))
+        add(p,label("DISPLAY","section"))
         for key,title,values in [
-           ("motion","Animacja",[(60,"60 FPS"),(30,"30 FPS"),(15,"15 FPS"),(2,"Eco  ·  2 FPS")]),
-           ("scale","Rozmiar nakładki",[(0.85,"85%"),(1,"100%"),(1.25,"125%"),(1.5,"150%")])]:
+           ("motion","Animation",[(60,"60 FPS"),(30,"30 FPS"),(15,"15 FPS"),(2,"Eco  ·  2 FPS")]),
+           ("scale","Overlay size",[(0.85,"85%"),(1,"100%"),(1.25,"125%"),(1.5,"150%")])]:
             line=add(p,box())
             add(line,label(title,"key"),True)
             self.choice(line,key,values)
-        self.toggle(p,"notices","Pokazuj zdarzenia interaktywne")
+        self.toggle(p,"notices","Show interactive events")
         add(p,Gtk.Separator())
-        add(p,label("TRYB NAKŁADKI","section"))
-        add(p,label("Pasek pozostanie nad innymi oknami przy dolnej krawędzi ekranu. Aby wrócić, kliknij przycisk MORE INFO albo prawym przyciskiem myszy kliknij pasek.","secondary",True))
-        self.button(p,"float2","Pokaż pasek na pulpicie","primary",self.float_strip)
+        add(p,label("OVERLAY MODE","section"))
+        add(p,label("Expand the bar and click Details to return to the full window.","secondary",True))
+        self.button(p,"float2","Show overlay","primary",self.float_strip)
         vgap(p)
-        self.button(p,"quit","Zapisz i zakończ",fn=self.close)
+        self.button(p,"quit","Save and quit",fn=self.close)
 
 
     def update_controls(self,d):
         meta=self.game.get("metadata")
-        choices=[(-1,"Najlepsza  ·  "+d["chosen"])]
+        choices=[(-1,"Best  ·  "+d["chosen"])]
         choices.extend((i,v) for i,v in enumerate(meta["channels"]) if meta["gates"][i]<=d["top"])
         if d["channel"]!=-1:
-            choices[0]=(-1,"Najlepsza odblokowana")
+            choices[0]=(-1,"Best unlocked")
         self.items("channel",choices)
         if self.model_key is None or self.model_key[1]!=d["pick"]:
             self.model_page=(d["pick"]-1)//50
@@ -894,20 +891,20 @@ class Desktop:
     def render_panels(self,d):
         def put(key,val): update_label(self.labels[key],val)
         put("status","●  "+d["cash"]+"    ·    "+d["afk"])
-        put("save","●   Zapis lokalny co 5 s" if self.last_saved else "Błąd zapisu lokalnego. Wyeksportuj kopię gry.")
+        put("save","●   Autosave every 5 s" if self.last_saved else "Save failed. Export a backup.")
         put("title",d["title"])
         put("genre",d["g"]+"  ·  "+d["chosen"])
         put("eta",f"{int(d['progress']*100)}%    ·    "+d["eta"]+"    ·    "+d["speed"]+" TK/s")
-        put("estimate","Prognoza premiery    "+d["estimate"])
+        put("estimate","Estimated launch revenue    "+d["estimate"])
         self.progress.set_fraction(d["progress"])
-        set_button(self.buttons["publish"],"Opublikuj w "+d["chosen"] if d["done"] else "Budowanie projektu…",d["done"])
-        set_button(self.buttons["promote"],f"Promocja {d['marketing']}/3  ·  "+(d["promotion"] if d["marketing"]<3 else "Maksimum"),d["canPromote"])
+        set_button(self.buttons["publish"],"Publish on "+d["chosen"] if d["done"] else "Building project…",d["done"])
+        set_button(self.buttons["promote"],f"Promotion {d['marketing']}/3  ·  "+(d["promotion"] if d["marketing"]<3 else "Max"),d["canPromote"])
         put("trend",d["trend"]+"   +250%")
-        put("rotation","Zmiana trendu za "+d["rotation"])
+        put("rotation","Trend changes in "+d["rotation"])
         self.buttons["restart"].set_sensitive(not d["done"])
         self.update_controls(d)
         if self.tab==0:
-            put("releaseCount","Wydane projekty  ·  "+str(d["apps"]))
+            put("releaseCount","Published projects  ·  "+str(d["apps"]))
             put("pages",str(self.page+1)+" / "+str(max(1,(d["apps"]+3)//4)))
             self.buttons["prev"].set_sensitive(self.page>0)
             self.buttons["after"].set_sensitive((self.page+1)*4<d["apps"])
@@ -918,26 +915,26 @@ class Desktop:
                 if not show:continue
                 r=d["releases"][i]
                 update_label(title,r["title"])
-                update_label(info,f"{r['channel']}  ·  {r['q']}% jakości  ·  Hype {r['hype']:.0%}")
+                update_label(info,f"{r['channel']}  ·  {r['q']}% quality  ·  Hype {r['hype']:.0%}")
                 update_label(income,r["earned"])
                 update_label(rate,r["rate"])
                 set_button(upgrade,r["update"],r["canUpdate"])
                 set_button(ads,r["ads"],r["canBoost"])
                 progress.set_fraction(r["hype"])
-            put("lifetime","Łączny przychód    "+d["stats"][4]+"     ·     Koszty API    "+d["stats"][5])
+            put("lifetime","Total revenue    "+d["stats"][4]+"     ·     API costs    "+d["stats"][5])
         elif self.tab==1:
-            put("modelSpeed",f"Teraz  T{d['t']}  {d['active']}   ·   {d['speed']} TK/s   ·   {d['burn']}")
-            put("next",f"Następny  T{d['top']+1}  {d['next']}")
+            put("modelSpeed",f"Current  T{d['t']}  {d['active']}   ·   {d['speed']} TK/s   ·   {d['burn']}")
+            put("next",f"Next  T{d['top']+1}  {d['next']}")
             self.funding.set_fraction(d["pct"]/100)
-            put("funding",f"{d['cost']}  ·  {d['pct']}%   ·   Kolejne modele  ???")
+            put("funding",f"{d['cost']}  ·  {d['pct']}%   ·   Future models  ???")
             self.buttons["buy"].set_sensitive(d["funded"])
-            put("savings",f"OSZCZĘDNOŚĆ TOKENÓW   −{d['saved']}%")
+            put("savings",f"TOKEN SAVINGS   −{d['saved']}%")
         elif self.tab==2:
             put("rack",d["rack"])
             set_button(self.buttons["cool"],d["cool"],d["cooled"])
-            put("foundation",f"{d['trained']} LOC   ·   Moc ×{d['compute']}   ·   Jakość +{d['qualityBase']}   ·   GPU {d['starter']}")
-            put("after",f"Po treningu    ×{d['newCompute']} mocy   ·   +{d['newQuality']} jakości   ·   GPU {d['newGPU']}")
-            set_button(self.buttons["prestige"],"Trenuj model" if d["top"]>=50 else "Trening dostępny od poziomu 50",d["top"]>=50)
+            put("foundation",f"{d['trained']} LOC   ·   Compute ×{d['compute']}   ·   Quality +{d['qualityBase']}   ·   GPU {d['starter']}")
+            put("after",f"After training    ×{d['newCompute']} compute   ·   +{d['newQuality']} quality   ·   GPU {d['newGPU']}")
+            set_button(self.buttons["prestige"],"Train model" if d["top"]>=50 else "Training unlocks at tier 50",d["top"]>=50)
         elif self.tab==3:
             for i,val in enumerate(d["stats"]):put("stat"+str(i),val)
             put("logs",d["logs"])
@@ -945,7 +942,7 @@ class Desktop:
             for i,name in enumerate(self.game.get("metadata")["perks"]):
                 level,cap,price,can=d["perks"][i]
                 put("perk"+str(i),name+(f"    {level}/{cap}" if cap>1 else ""))
-                set_button(self.buttons["upgrade"+str(i)],price if level<cap else "Gotowe  ✓",can)
+                set_button(self.buttons["upgrade"+str(i)],price if level<cap else "Done  ✓",can)
 
     def select_tab(self,i):
         self.tab=i
@@ -974,8 +971,8 @@ class Desktop:
         dialog=Gtk.MessageDialog(transient_for=self.window,modal=True,destroy_with_parent=True,
                                  message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.NONE,text=title)
         dialog.format_secondary_text(desc)
-        dialog.add_button("Anuluj",Gtk.ResponseType.CANCEL)
-        dialog.add_button("Potwierdź",Gtk.ResponseType.OK)
+        dialog.add_button("Cancel",Gtk.ResponseType.CANCEL)
+        dialog.add_button("Confirm",Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.CANCEL)
         answer=dialog.run()
         dialog.destroy()
@@ -985,22 +982,22 @@ class Desktop:
         clipboard=Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         clipboard.set_text(self.game.export(),-1)
         clipboard.store()
-        self.notify("Kopia gry jest w schowku.")
+        self.notify("Save copied to clipboard.")
 
     def paste_save(self):
         clipboard=Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         raw=clipboard.wait_for_text()
         if not raw:
-            self.notify("Schowek nie zawiera tekstu.")
+            self.notify("The clipboard contains no text.")
             return
         try:
             if len(raw)>32000000:raise ValueError("Too long")
             data=json.loads(base64.b64decode(raw.strip(),validate=True))
             self.game.invoke("validateSave",data)
         except (ValueError,TypeError,UnicodeError,RecursionError):
-            self.notify("Nieprawidłowy zapis. Gra pozostała bez zmian.")
+            self.notify("Invalid save. Your game is unchanged.")
             return
-        if self.confirm("Wczytać zapis ze schowka?",f"Poziom {data['game']['top']}, liczba projektów {data['game']['count']}. Bieżący stan zostanie zachowany w kopii zapasowej."):
+        if self.confirm("Load save from clipboard?",f"Tier {data['game']['top']}, projects {data['game']['count']}. Your current game will be backed up."):
             self.game.import_data(raw)
             self.model_key=None
             self.page=0
@@ -1028,9 +1025,9 @@ class Desktop:
             return
         if key=="restart":
             value=self.state["seed"]
-            if not self.confirm("Zastąpić bieżący projekt?",f"{self.state['title']} straci postęp i wykupione promocje. Łączna liczba linii kodu pozostanie bez zmian."):return
+            if not self.confirm("Replace current project?",f"{self.state['title']} will lose its progress and promotions. Your total lines of code will stay the same."):return
         if key=="prestige":
-            if not self.confirm("Wytrenować własny model?","Stan konta, projekty, modele i ulepszenia zostaną wyzerowane. Zachowasz statystyki i premię za trening."):return
+            if not self.confirm("Train your own model?","Cash, projects, models and upgrades will reset. You keep your stats and training bonus."):return
             atomic(self.game.file.with_name("before-training.json"),self.game.save())
             self.page=0
         self.game.invoke("command",key,value)
@@ -1156,17 +1153,17 @@ class Desktop:
             if enabled:
                 mi.connect("activate",lambda *_:cb())
             menu.append(mi)
-        # Next model tier
+
         next_label=f"★ Tier {st['top']+1}: {st['next']}  ({st['cost']} · {st['pct']}%)"
         item(next_label,lambda:self.act("buy"),bool(st["funded"]))
-        # Quick project actions when relevant
+
         if st["bugs"] or st["done"]:
             menu.append(Gtk.SeparatorMenuItem())
             if st["bugs"]:
-                item(f"Napraw bugi ({st['bugs']})",lambda:self.act("debug"),True)
+                item(f"Fix bugs ({st['bugs']})",lambda:self.act("debug"),True)
             if st["done"]:
-                item("Opublikuj projekt",lambda:self.act("publish"),True)
-        # Perks
+                item("Publish project",lambda:self.act("publish"),True)
+
         menu.append(Gtk.SeparatorMenuItem())
         for i,perk in enumerate(st.get("perks",[])):
             lvl,cap,price,can=perk
@@ -1176,8 +1173,8 @@ class Desktop:
             else:
                 item(f"{name}  [{lvl}/{cap}]  ·  {price}",lambda idx=i:self.act("perk",idx),bool(can))
         menu.append(Gtk.SeparatorMenuItem())
-        item("Promuj projekt ("+st["promotion"]+")",lambda:self.act("promote"),bool(st["canPromote"]))
-        item("Pełne okno…",self.restore,True)
+        item("Promote project ("+st["promotion"]+")",lambda:self.act("promote"),bool(st["canPromote"]))
+        item("Full window…",self.restore,True)
         menu.show_all()
         menu.popup_at_pointer(evt)
 
@@ -1187,10 +1184,10 @@ class Desktop:
             mi=Gtk.MenuItem(label=title)
             mi.connect("activate",lambda *_:cb())
             menu.append(mi)
-        item("Rozwiń pasek" if getattr(self,"collapsed",True) else "Zwiń do małego",self.toggle_overlay)
-        item("Otwórz pełne okno",self.restore)
-        item("Wyśrodkuj na dole",self.reset_overlay_pos)
-        scale_item=Gtk.MenuItem(label="Rozmiar nakładki")
+        item("Expand bar" if getattr(self,"collapsed",True) else "Collapse bar",self.toggle_overlay)
+        item("Open full window",self.restore)
+        item("Center at bottom",self.reset_overlay_pos)
+        scale_item=Gtk.MenuItem(label="Overlay size")
         sub=Gtk.Menu()
         for val,caption in [(0.85,"85%"),(1,"100%"),(1.25,"125%"),(1.5,"150%")]:
             mark="✓ " if abs(self.state["scale"]-val)<0.01 else "   "
@@ -1200,7 +1197,7 @@ class Desktop:
         scale_item.set_submenu(sub)
         menu.append(scale_item)
         menu.append(Gtk.SeparatorMenuItem())
-        item("Zapisz i zamknij",self.close)
+        item("Save and close",self.close)
         menu.show_all()
         menu.popup_at_pointer(evt)
 
@@ -1226,7 +1223,7 @@ class Desktop:
             wayland="Wayland" in type(self.display).__name__
             self.layer=bool(wayland and Layer and Layer.is_supported())
             if wayland and not self.layer:
-                self.notify("Ten pulpit nie obsługuje nakładki Wayland.")
+                self.notify("This desktop does not support Wayland overlays.")
                 return False
             self.panel=styled(Gtk.Window(title="Code Foundry"),"strip-only")
             self.panel.set_application(self.app)
@@ -1329,7 +1326,7 @@ class Desktop:
         if self.stopping:return True
         self.persist()
         if not self.last_saved:
-            self.notify("Błąd zapisu. Skopiuj stan gry w zakładce Statystyki i logi.")
+            self.notify("Save failed. Copy your save under Stats & logs.")
             self.restore()
             return True
         self.stopping=True
@@ -1351,7 +1348,7 @@ def main():
         try:
             fcntl.flock(app.lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
-            print("Code Foundry jest już uruchomione.",file=sys.stderr)
+            print("Code Foundry is already running.",file=sys.stderr)
             app.quit()
             return
         try:
@@ -1360,7 +1357,7 @@ def main():
         except Exception as exc:
             import traceback
             traceback.print_exc()
-            msg=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Nie można uruchomić Code Foundry")
+            msg=Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Could not start Code Foundry")
             msg.format_secondary_text(str(exc))
             msg.run()
             msg.destroy()

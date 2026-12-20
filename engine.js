@@ -1,6 +1,4 @@
 'use strict';
-// Game rules and pixel art run in the standalone JavaScriptCore runtime.
-// GTK owns the window, input, persistence and all rendering.
 const round=Math.round, floor=Math.floor, min=Math.min, max=Math.max,
  abs=Math.abs, exp=Math.exp, ln=Math.log, log2=Math.log2, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt,
  clamp=(x,lo=0,hi=1)=>max(lo,min(hi,x)), pad=(x,n=2)=>String(floor(x)).padStart(n,'0');
@@ -8,7 +6,6 @@ function clock(t){return pad(t/3600)+':'+pad(t/60%60)}
 function duration(t){t=max(0,Math.ceil(t));return (t>=3600?floor(t/3600)+'h ':'')+pad(t/60%60)+'m '+pad(t%60)+'s'}
 function hash(x){x=Math.imul(x^x>>>16,0x7feb352d);x=Math.imul(x^x>>>15,0x846ca68b);return (x^x>>>16)>>>0}
 function rng(seed){let k=seed;return ()=>hash(k+=0x9e3779b9)/4294967296}
-// Natural-log currency keeps the same exponential economy past the floating-point power limit.
 const Z=-1e100, TEN=Math.LN10, SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td'];
 function add(a,b){if(a<b){const t=a;a=b;b=t}return a-b>38?a:a+Math.log1p(exp(b-a))}
 function sub(a,b){return a<=b?Z:a-b>38?a:a+ln(-Math.expm1(b-a))}
@@ -97,7 +94,6 @@ function launchValue(){
  return (p.done?p.work-ln(p.done):cost(tier()+1))+ln(factor);
 }
 
-// Releases are stored in small, independently saved binary pages. Only hot pages stay decoded.
 const BLOCK=48,STRIDE=44;
 const pages=new Map();let archive=[];
 
@@ -192,7 +188,6 @@ function prestige(){
  overtake(next);newBuild();
  notice('Foundation model trained','Compute ×'+compute().toFixed(2)+' · GPU level '+s.up[4]);
 }
-// Each launch is an impulse on one exponential envelope. Integrate both aggregate and per-app revenue analytically.
 function integral(rate,dt){return dt<=0||rate===Z?Z:rate+ln(-tau*Math.expm1(-dt/tau))}
 function publish(){
  if(!ready())return;
@@ -233,8 +228,6 @@ function overclock(){
  s.over=s.clock+20;s.cool=s.clock+65;spark(150,90,'1.8x',0);log('Thermals stabilized / 20s overclock');
  notice('Overclock · 1.8× speed','Cooling boost active for 20 seconds.');
 }
-// Split at each change in speed, budget, faults, cascade, completion or publication.
-// For a paid model, the net balance is concave. Bisect its falling zero if the wallet runs out.
 function advance(seconds){
  const until=s.clock+max(0,seconds);
  while(s.clock<until){
@@ -334,7 +327,6 @@ function claim(){
 }
 
 
-// Display lists. Static buffers are transferred to Cairo once per sprite generation.
 let serial=0,created=[];
 class Paint {
  constructor(w,h,id){this.w=w;this.h=h;this.id=id;this.ops=[];this.globalAlpha=1}
@@ -395,7 +387,6 @@ let stage=-1,bots=[],rack,displays=[],wire=[],accent,neon;
 function makeBot(frame,pal,lv){
  const buf=surface(48,77),c=context(buf),[mid,light,low,a,b]=pal;
  const r=(x,y,w,h,col)=>rect(c,x,y,w,h,col),block=(x,y,w,h)=>bevel(c,x,y,w,h,mid,light,low);
- // Curved antenna and socket
  const path=[[23,23],[23,17],[16,13],[15,9],[17,5],[21,3],[26,3],[30,5],[32,9]];
  for(let i=1;i<path.length;i++){
   const v=path[i-1],z=path[i];line(c,v[0]-1,v[1]-1,z[0]-1,z[1]-1,edge,4);
@@ -406,7 +397,6 @@ function makeBot(frame,pal,lv){
  block(19,20,11,5);r(22,20,5,1,light);
  if(lv){r(31,8,4,4,low);r(32,9,2,2,a);r(11,14,2,7,b);r(10,13,4,3,low);r(11,13,2,2,b)}
  if(lv>=2){for(let i=0;i<2;i++){const x=i?37:7;r(x,59,3,10,b);r(x-1,61,5,6,light);r(x,62,3,4,a)}}
- // Legs, boots, shoulder joints
  for(let i=0;i<2;i++){
   const x=i?25:14,dy=frame===i+1?-2:0;
   if(lv<2){block(x,67,8,9+dy);r(x+1,73+dy,6,2,shade);r(x+2,74+dy,4,1,light);r(x+1,69,6,2,low)}
@@ -421,7 +411,6 @@ function makeBot(frame,pal,lv){
   r(23,60,5,1,b);r(21,62,1,4,b);r(28,61,1,4,b);r(22,66,5,1,b);r(22,61,1,1,b);r(27,65,1,1,b);
   line(c,21,67,29,60,b);r(26,62,1,1,'#d4ffff');
  }else{for(let k=0;k<5;k++)r(22+k,63-abs(k-2),1,1+abs(k-2)*2,b);r(23,62,3,3,a)}
- // CRT with a deep side shell, steel seams and rounded glass
  block(1,32,8,14);block(40,32,7,14);r(2,35,1,7,light);r(44,34,1,9,light);
  block(4,23,39,32);r(6,25,8,28,low);r(6,25,6,1,light);r(5,28,1,20,mid);
  block(10,22,34,33);r(11,25,1,25,light);r(13,23,27,1,'#94a9b8');
@@ -511,7 +500,6 @@ function drawMachine(t){
  const over=s.clock<s.over;
  rect(c,176,122+ry,3,3,over?accent:floor(t*4)%3?'#6ef5ff':'#276b85');
  if(over||lev){rect(c,122,74+ry,68,1,accent);rect(c,122,77+ry+floor(t*36)%70,68,1,'#7df6ffab')}
- // Transient wireframe fragments above the rack
  for(let j=0;j<14;j++){
   const n=hash(j+16),y=(t*(10+n%15)+n%48)%42;
   c.globalAlpha=sin(y/42*Math.PI)*.8;
@@ -532,7 +520,6 @@ function drawMachine(t){
  c.globalAlpha=1;
 }
 
-// Miniature project renderer. The seed fixes the terrain, palette, samples and sprite variants.
 const themes=[
  ['#19243f','#377092','#193854','#14273f','#72f7be','#9666b0','#ffcc57'],
  ['#231c4d','#74508c','#352d61','#201e47','#65f7ff','#b34da2','#ffe287'],
@@ -745,12 +732,12 @@ function summary(page=0){
   afk:'+'+usd(s.live)+'/s',q,bugs:p.bugs,apps:s.count,time:clock(s.clock),seed:p.seed,
   title:nameOf(p),g:genres[p.g],channel:s.channel,chosen:channels[ch],genre:s.genre,auto:s.auto,autoBuy:s.autoBuy,
   progress:f,done,build:done?(s.auto?'SHIP IN '+delay+'s':'READY 100%'):'BUILDING: '+min(99,floor(f*100))+'%',
-  loc:integer(p.done/12)+'/'+integer(p.total/12)+' LOC',eta:done?(s.auto?'Publikacja za '+delay+' s':'Gotowy do publikacji'):duration(left/speed(t)),
+  loc:integer(p.done/12)+'/'+integer(p.total/12)+' LOC',eta:done?(s.auto?'Publishing in '+delay+' s':'Ready to publish'):duration(left/speed(t)),
   total:integer(p.total),marketing:p.promo,estimate:usd(launchValue()),promotion:usd(promotePrice()),canPromote:p.promo<3&&afford(promotePrice()),
   trend:genres[trend()],rotation:duration(trendLeft()),notices:s.notices,scale:s.scale,motion:s.motion,rule:s.rule,canRule:afford(ln(180)),cascade:s.cascade,cheap:s.cheap,
   saved:round(100*savings()),perks:perks.map((v,i)=>[s.up[i],v[2],usd(perkPrice(i)),s.up[i]<v[2]&&afford(perkPrice(i))]),
   rack:(s.top<25?'CRT / Mini-tower':s.top<50?'Neon rig / Dual fan':'Quantum core / Holo server')+' · Mk '+(floor(s.top/25)+1),
-  cooled:s.clock>=s.cool,cool:s.clock<s.over?'Turbo  '+Math.ceil(s.over-s.clock)+'s':s.clock<s.cool?'Chłodzenie  '+Math.ceil(s.cool-s.clock)+'s':'Podkręć  ×1.8',
+  cooled:s.clock>=s.cool,cool:s.clock<s.over?'Turbo  '+Math.ceil(s.over-s.clock)+'s':s.clock<s.cool?'Cooldown  '+Math.ceil(s.cool-s.clock)+'s':'Overclock  ×1.8',
   trained:integer(s.trained),compute:compute().toFixed(2),qualityBase:baseQ().toFixed(1),starter:starter(),
   newCompute:compute(s.loc).toFixed(2),newQuality:baseQ(s.loc).toFixed(1),newGPU:starter(s.loc),
   stats:[integer(s.loc),integer(s.savedTK),integer(s.bugs),integer(s.shipped),usd(s.gross),usd(s.spent),clock(s.clock),String(s.rounds)],

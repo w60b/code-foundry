@@ -2,8 +2,6 @@ from pathlib import Path
 src=Path('index.html').read_text()
 def seg(a,b):return src[src.index(a):src.index(b,src.index(a))]
 s="""'use strict';
-// Game rules and pixel art run in the standalone JavaScriptCore runtime.
-// GTK owns the window, input, persistence and all rendering.
 const """+seg('round=Math.round','function set(id')+seg('function clock(t)','function encode(buf)')
 s=s.replace("matchMedia('(prefers-reduced-motion: reduce)').matches?2:30","30").replace('syncOptions()','').replace("let pages=new Map(),storageOK=true,lastSaveOK=false;","const pages=new Map();let archive=[];").replace("function pageKey(i,epoch=s.epoch){return KEY+'.'+epoch+'.'+i}",'')
 s+="""const symbols='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -66,7 +64,6 @@ function advanceLive(){
  }
 }
 """+seg('function claim()','// Sprite atlas.').replace("hide('event',true);",'')+"""
-// Display lists. Static buffers are transferred to Cairo once per sprite generation.
 let generation=0,serial=0,created=[];
 class Paint {
  constructor(w,h,id){this.w=w;this.h=h;this.id=id;this.ops=[];this.globalAlpha=1}
