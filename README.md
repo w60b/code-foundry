@@ -4,6 +4,9 @@
   <p><strong>An AFK / Idle AI Studio Simulator</strong> — build, ship, and scale software with 1,152+ AI models.</p>
 
   <p>
+    <a href="https://w60b.github.io/code-foundry/">
+      <img src="https://img.shields.io/badge/Play%20Now-In%20Browser-10B981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Play in Browser" />
+    </a>
     <a href="https://github.com/w60b/code-foundry/releases/latest/download/CodeFoundry.exe">
       <img src="https://img.shields.io/badge/Download-Windows%20(.exe)-0078D6?style=for-the-badge&logo=windows" alt="Download Windows EXE" />
     </a>
