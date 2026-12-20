@@ -13,9 +13,11 @@
 - **Eventy i rozwój**: losowe wydarzenia (m.in. *Viral Post*, *Zero-Day Exploit*, *AI Hackathon*, *Tech Media Feature*), system *Prestige* oraz ulepszenia.
 
 ## Pobieranie (Windows & Linux)
-Gotowe paczki budują się automatycznie w zakładce **Actions** → **Build Windows & Linux**:
-- **Windows**: artefakt `CodeFoundry-Windows` (`CodeFoundry.exe`)
-- **Linux**: artefakt `CodeFoundry-Linux` (binarka + `run.sh` dla nakładki GTK)
+Bezpośrednie linki do pobrania najnowszej wersji:
+- **Windows (`.exe`)**: [Pobierz CodeFoundry.exe](https://github.com/w60b/code-foundry/releases/latest/download/CodeFoundry.exe)
+- **Linux (`.tar.gz`)**: [Pobierz CodeFoundry-Linux.tar.gz](https://github.com/w60b/code-foundry/releases/latest/download/CodeFoundry-Linux.tar.gz)
+
+Wszystkie wydania znajdziesz też w zakładce [**Releases**](https://github.com/w60b/code-foundry/releases).
 
 ## Uruchomienie lokalne
 - **Przeglądarka (Windows / Linux / macOS)**: otwórz `index.html`.
